@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LicenseLens — Find the right license for your work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0e;
+  --surface: #141416;
+  --surface2: #1c1c1f;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.18);
+  --text: #f0ede8;
+  --muted: #7a7875;
+  --accent: #e8ff57;
+  --accent-dim: rgba(232,255,87,0.12);
+  --accent-border: rgba(232,255,87,0.3);
+  --red: #ff6b6b;
+  --green: #5eead4;
+  --amber: #fbbf24;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- HEADER ---- */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  background: rgba(12,12,14,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.25rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.logo span { color: var(--accent); }
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  transition: all .2s;
+}
+.nav-tab:hover { color: var(--text); border-color: var(--border); }
+.nav-tab.active { background: var(--accent); color: #0c0c0e; font-weight: 500; }
+
+/* ---- HERO ---- */
+.hero {
+  text-align: center;
+  padding: 5rem 2rem 4rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.hero-tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 1.5rem;
+  background: var(--accent-dim);
+}
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  font-weight: 400;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+.hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  padding: 11px 28px;
+  background: var(--accent);
+  color: #0c0c0e;
+  border: none;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity .2s, transform .15s;
+}
+.btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+.btn-ghost {
+  padding: 11px 28px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color .2s;
+}
+.btn-ghost:hover { border-color: var(--border-hover); }
+
+/* ---- PAGES ---- */
+.page { display: none; animation: fadeUp .3s ease both; }
+.page.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.container { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+
+/* ---- WIZARD ---- */
+.wizard-wrap { max-width: 620px; margin: 0 auto; }
+.progress-track {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+.step-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .5rem;
+}
+.step-counter { font-size: 12px; color: var(--muted); }
+.step-q {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.3;
+  margin-bottom: .5rem;
+}
+.step-hint { font-size: 13px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+.opt-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  cursor: pointer;
+  background: var(--surface);
+  transition: border-color .15s, background .15s, transform .1s;
+  text-align: left;
+}
+.opt-card:hover { border-color: var(--border-hover); background: var(--surface2); }
+.opt-card.sel {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.opt-icon { font-size: 1.3rem; margin-bottom: .5rem; display: block; }
+.opt-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.opt-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.btn-back {
+  padding: 9px 20px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: color .2s, border-color .2s;
+}
+.btn-back:hover { color: var(--text); border-color: var(--border-hover); }
+.btn-next {
+  padding: 9px 24px;
+  background: var(--accent);
+  color: #0c0c0e;
+  border: none;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity .2s;
+}
+.btn-next:disabled { opacity: .25; cursor: not-allowed; }
+.btn-next:not(:disabled):hover { opacity: .85; }
+
+/* crumb trail */
+.crumb-trail { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; min-height: 28px; }
+.crumb {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* ---- RESULTS ---- */
+.result-header { margin-bottom: 2rem; }
+.result-header h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  margin-bottom: .4rem;
+}
+.result-header p { color: var(--muted); font-size: 14px; }
+.insight {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+.insight strong { color: var(--accent); }
+
+.result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: border-color .15s;
+}
+.result-card:hover { border-color: var(--border-hover); }
+.result-card.best { border-color: var(--accent); }
+.best-badge {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #0c0c0e;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: .75rem;
+  font-weight: 500;
+}
+.rc-name { font-size: 1rem; font-weight: 500; margin-bottom: .4rem; }
+.rc-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: .75rem; }
+.perm-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: .75rem; }
+.perm {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; padding: 3px 9px; border-radius: 999px;
+}
+.p-allow { background: rgba(94,234,212,.12); color: #5eead4; }
+.p-deny { background: rgba(255,107,107,.12); color: #ff6b6b; }
+.p-cond { background: rgba(251,191,36,.12); color: #fbbf24; }
+.pdot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.d-allow { background: #5eead4; }
+.d-deny { background: #ff6b6b; }
+.d-cond { background: #fbbf24; }
+.rc-why { font-size: 11px; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--border); padding-top: .6rem; margin-bottom: .75rem; }
+.rc-why strong { color: var(--text); }
+.rc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.sm-btn {
+  padding: 5px 12px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  transition: color .15s, border-color .15s;
+}
+.sm-btn:hover { color: var(--text); border-color: var(--border-hover); }
+.sm-btn.hi { background: var(--accent); color: #0c0c0e; border-color: var(--accent); font-weight: 500; }
+.sm-btn.hi:hover { opacity: .85; }
+
+.also-section { margin-top: .5rem; }
+.also-section h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .75rem; }
+.also-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.also-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  transition: color .15s, border-color .15s;
+}
+.also-chip:hover { color: var(--text); border-color: var(--border-hover); }
+
+.restart-row { text-align: center; margin-top: 2rem; }
+
+/* ---- BROWSER ---- */
+.browser-top {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-wrap {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .4;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 16px 9px 40px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color .2s;
+}
+.search-input:focus { border-color: var(--border-hover); }
+.search-input::placeholder { color: var(--muted); }
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.fchip {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.fchip:hover { border-color: var(--border-hover); color: var(--text); }
+.fchip.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-border); }
+
+.cat-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.cat-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+.cat-tab:hover { color: var(--text); border-color: var(--border-hover); }
+.cat-tab.active { background: var(--surface2); color: var(--text); border-color: var(--border-hover); }
+
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 1.25rem; }
+.leg-item { display: flex; align-items: center; gap: 5px; }
+.leg-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.lic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.lic-card:hover { border-color: var(--border-hover); }
+.lic-card.open { border-color: var(--accent); }
+.lc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: .5rem; }
+.lc-name { font-size: 14px; font-weight: 500; }
+.lc-badge {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.b-dev { background: rgba(139,92,246,.15); color: #a78bfa; }
+.b-cc { background: rgba(94,234,212,.12); color: #5eead4; }
+.b-data { background: rgba(251,191,36,.12); color: #fbbf24; }
+.lc-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: .75rem; }
+.lc-detail { display: none; border-top: 1px solid var(--border); padding-top: .75rem; }
+.lic-card.open .lc-detail { display: block; }
+.lc-perms { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: .6rem; }
+.lc-uses { font-size: 11px; color: var(--muted); margin-bottom: .75rem; line-height: 1.5; }
+.lc-uses strong { color: var(--text); }
+.lc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty-state { text-align: center; padding: 4rem 0; color: var(--muted); font-size: 14px; }
+.empty-state span { display: block; font-size: 2rem; margin-bottom: .75rem; }
+
+/* ---- GENERATOR ---- */
+.gen-layout { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start; }
+@media(max-width:720px){ .gen-layout { grid-template-columns: 1fr; } }
+.gen-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; position: sticky; top: 80px; }
+.gen-panel h3 { font-size: 14px; font-weight: 500; margin-bottom: 1.25rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field select:focus { border-color: var(--border-hover); }
+.field select option { background: var(--surface2); }
+.gen-divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+.gen-output { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.gen-output-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .75rem 1.25rem; border-bottom: 1px solid var(--border);
+}
+.gen-output-header span { font-size: 13px; font-weight: 500; }
+.gen-output-actions { display: flex; gap: 6px; }
+.gen-filename {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; padding: 3px 10px; border-radius: 999px;
+  background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+}
+.gen-text {
+  font-family: 'DM Mono', 'Fira Mono', 'Courier New', monospace;
+  font-size: 12px; line-height: 1.75; color: var(--text);
+  padding: 1.5rem; white-space: pre-wrap; word-break: break-word;
+  max-height: 520px; overflow-y: auto; background: transparent;
+}
+.gen-note { font-size: 11px; color: var(--muted); padding: .75rem 1.25rem; border-top: 1px solid var(--border); line-height: 1.6; }
+.license-select-grid { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.lic-sel-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; transition: background .15s;
+  border: 1px solid transparent;
+}
+.lic-sel-item:hover { background: var(--surface2); }
+.lic-sel-item.active { background: var(--accent-dim); border-color: var(--accent-border); }
+.lic-sel-name { font-size: 13px; font-weight: 400; flex: 1; }
+.lic-sel-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; }
+
+/* ---- FOOTER ---- */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 600px) {
+  header { padding: 0 1rem; }
+  .logo { font-size: 1rem; }
+  .nav-tab { padding: 5px 12px; font-size: 12px; }
+  .container { padding: 2rem 1rem; }
+  .hero { padding: 3rem 1rem 2rem; }
+  .opt-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">License<span>Lens</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" onclick="showPage('wizard')">Wizard</button>
+    <button class="nav-tab" onclick="showPage('browse')">Browse</button>
+    <button class="nav-tab" onclick="showPage('generate')">Generate</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <span class="hero-tag">Free · No sign-up · Open source</span>
+    <h1>Find the <em>right license</em> for your work</h1>
+    <p>Whether you're a developer shipping code, an illustrator on Behance, a photographer, or a researcher — we'll help you understand and pick the license that actually fits.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('wizard')">Help me choose →</button>
+      <button class="btn-ghost" onclick="showPage('browse')">Browse all licenses</button>
+    </div>
+  </div>
+
+  <div style="max-width:900px;margin:0 auto;padding:0 2rem 4rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+      <div style="font-size:1.4rem;margin-bottom:.6rem">💻</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:.3rem">Developers</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">MIT, Apache, GPL, LGPL, AGPL, ISC, Unlicense and more — everything on GitHub's license picker plus extras.</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+      <div style="font-size:1.4rem;margin-bottom:.6rem">🎨</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:.3rem">Creatives</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">All 6 Creative Commons variants plus All Rights Reserved — for artists, illustrators, photographers, and writers.</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+      <div style="font-size:1.4rem;margin-bottom:.6rem">📊</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:.3rem">Data & Research</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">ODbL, ODC-By, PDDL — dedicated open data licenses for datasets, databases, and ML training data.</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+      <div style="font-size:1.4rem;margin-bottom:.6rem">📄</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:.3rem">License generator</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">Enter your name, year, and project — get a ready-to-paste LICENSE file for any of the 22 supported licenses.</div>
+    </div>
+  </div>
+</div>
+
+<!-- WIZARD -->
+<div class="page" id="page-wizard">
+<div class="container">
+<div class="wizard-wrap">
+  <div class="progress-track"><div class="progress-fill" id="wiz-prog" style="width:0%"></div></div>
+  <div class="crumb-trail" id="crumb-trail"></div>
+
+  <!-- Steps -->
+  <div id="wstep-1" class="wstep">
+    <div class="step-meta">
+      <span class="step-counter">Step 1 of 7</span>
+    </div>
+    <div class="step-q">What type of work are you licensing?</div>
+    <div class="step-hint">This shapes the entire recommendation — developer, creative, and data licenses are built for very different needs.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(1,'code',this)"><span class="opt-icon">💻</span><div class="opt-title">Code / software</div><div class="opt-desc">Apps, libraries, scripts, APIs</div></div>
+      <div class="opt-card" onclick="pick(1,'art',this)"><span class="opt-icon">🎨</span><div class="opt-title">Art / illustration</div><div class="opt-desc">Digital art, concept art, fan art</div></div>
+      <div class="opt-card" onclick="pick(1,'photo',this)"><span class="opt-icon">📷</span><div class="opt-title">Photography</div><div class="opt-desc">Photos, stock images, visual docs</div></div>
+      <div class="opt-card" onclick="pick(1,'writing',this)"><span class="opt-icon">✍️</span><div class="opt-title">Writing / docs</div><div class="opt-desc">Articles, guides, research, docs</div></div>
+      <div class="opt-card" onclick="pick(1,'music',this)"><span class="opt-icon">🎵</span><div class="opt-title">Music / audio</div><div class="opt-desc">Tracks, samples, sound design</div></div>
+      <div class="opt-card" onclick="pick(1,'data',this)"><span class="opt-icon">📊</span><div class="opt-title">Data / dataset</div><div class="opt-desc">Databases, ML training data</div></div>
+    </div>
+    <div class="wizard-nav">
+      <span></span>
+      <button class="btn-next" id="btn-next-1" onclick="wizNext(1)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-2" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 2 of 7</span></div>
+    <div class="step-q">Why are you publishing this work?</div>
+    <div class="step-hint">Your publishing goal determines whether you need open, protective, or commercial terms.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(2,'community',this)"><span class="opt-icon">🤝</span><div class="opt-title">Open source / community</div><div class="opt-desc">Wide adoption, contributions</div></div>
+      <div class="opt-card" onclick="pick(2,'portfolio',this)"><span class="opt-icon">🖼️</span><div class="opt-title">Portfolio / showcase</div><div class="opt-desc">Showing work — but it's still yours</div></div>
+      <div class="opt-card" onclick="pick(2,'sell',this)"><span class="opt-icon">💰</span><div class="opt-title">Selling / commercial</div><div class="opt-desc">A product or service you monetize</div></div>
+      <div class="opt-card" onclick="pick(2,'education',this)"><span class="opt-icon">📚</span><div class="opt-title">Education / research</div><div class="opt-desc">Academic work, tutorials, knowledge</div></div>
+      <div class="opt-card" onclick="pick(2,'personal',this)"><span class="opt-icon">🌐</span><div class="opt-title">Personal / hobby</div><div class="opt-desc">Sharing something you made for fun</div></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(2)">← Back</button>
+      <button class="btn-next" id="btn-next-2" onclick="wizNext(2)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-3" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 3 of 7</span></div>
+    <div class="step-q">Can others use your work commercially?</div>
+    <div class="step-hint">Commercial use means someone could use your work in a product, service, or ad campaign that earns money.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(3,'yes',this)"><span class="opt-icon">✅</span><div class="opt-title">Yes, freely</div><div class="opt-desc">Anyone can use it commercially</div></div>
+      <div class="opt-card" onclick="pick(3,'credit',this)"><span class="opt-icon">🏷️</span><div class="opt-title">Yes, with credit</div><div class="opt-desc">Commercial fine — but credit me</div></div>
+      <div class="opt-card" onclick="pick(3,'no',this)"><span class="opt-icon">🚫</span><div class="opt-title">No commercial use</div><div class="opt-desc">Not for paid products or services</div></div>
+      <div class="opt-card" onclick="pick(3,'ask',this)"><span class="opt-icon">📬</span><div class="opt-title">Ask me first</div><div class="opt-desc">Non-commercial free, commercial needs a deal</div></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(3)">← Back</button>
+      <button class="btn-next" id="btn-next-3" onclick="wizNext(3)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-4" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 4 of 7</span></div>
+    <div class="step-q">Can others modify or build on your work?</div>
+    <div class="step-hint">This decides whether derivatives, remixes, or forks are allowed — and on what terms.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(4,'yes',this)"><span class="opt-icon">🔓</span><div class="opt-title">Yes, anything goes</div><div class="opt-desc">Modify, remix, fork freely</div></div>
+      <div class="opt-card" onclick="pick(4,'sharealike',this)"><span class="opt-icon">🔁</span><div class="opt-title">Yes, same license only</div><div class="opt-desc">Derivatives must carry the same license</div></div>
+      <div class="opt-card" onclick="pick(4,'no',this)"><span class="opt-icon">🔒</span><div class="opt-title">No modifications</div><div class="opt-desc">Share it, but don't change it</div></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(4)">← Back</button>
+      <button class="btn-next" id="btn-next-4" onclick="wizNext(4)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-5" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 5 of 7</span></div>
+    <div class="step-q">Do you need to be credited?</div>
+    <div class="step-hint">Attribution means anyone using your work must name you as the original creator.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(5,'yes',this)"><span class="opt-icon">✍️</span><div class="opt-title">Yes — always</div><div class="opt-desc">My name must be attached when used</div></div>
+      <div class="opt-card" onclick="pick(5,'no',this)"><span class="opt-icon">👻</span><div class="opt-title">No — not required</div><div class="opt-desc">People can use it without crediting me</div></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(5)">← Back</button>
+      <button class="btn-next" id="btn-next-5" onclick="wizNext(5)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-6" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 6 of 7</span></div>
+    <div class="step-q" id="s6q">One more detail</div>
+    <div class="step-hint" id="s6hint">This narrows down the exact license fit.</div>
+    <div class="opt-grid" id="s6grid"></div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(6)">← Back</button>
+      <button class="btn-next" id="btn-next-6" onclick="wizNext(6)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="wstep-7" class="wstep" style="display:none">
+    <div class="step-meta"><span class="step-counter">Step 7 of 7</span></div>
+    <div class="step-q">Where are you publishing this?</div>
+    <div class="step-hint">Different platforms have different norms — this ensures your license fits your publishing context.</div>
+    <div class="opt-grid">
+      <div class="opt-card" onclick="pick(7,'github',this)"><span class="opt-icon">🐙</span><div class="opt-title">GitHub / GitLab</div><div class="opt-desc">Open source code repository</div></div>
+      <div class="opt-card" onclick="pick(7,'behance',this)"><span class="opt-icon">🅱️</span><div class="opt-title">Behance / Dribbble</div><div class="opt-desc">Design portfolio platforms</div></div>
+      <div class="opt-card" onclick="pick(7,'artstation',this)"><span class="opt-icon">🖌️</span><div class="opt-title">ArtStation / DeviantArt</div><div class="opt-desc">Art portfolio and community</div></div>
+      <div class="opt-card" onclick="pick(7,'npm',this)"><span class="opt-icon">📦</span><div class="opt-title">npm / PyPI / registry</div><div class="opt-desc">Package or library registry</div></div>
+      <div class="opt-card" onclick="pick(7,'website',this)"><span class="opt-icon">🌐</span><div class="opt-title">My own website</div><div class="opt-desc">Blog, portfolio, personal domain</div></div>
+      <div class="opt-card" onclick="pick(7,'other',this)"><span class="opt-icon">📂</span><div class="opt-title">Other / not sure yet</div><div class="opt-desc">I'll decide the platform later</div></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn-back" onclick="wizBack(7)">← Back</button>
+      <button class="btn-next" id="btn-next-7" onclick="showWizardResults()" disabled>See my results →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="wstep-results" style="display:none">
+    <div class="result-header">
+      <h2 id="res-title">Your recommended licenses</h2>
+      <p id="res-sub">Based on your answers</p>
+    </div>
+    <div class="insight" id="res-insight"></div>
+    <div class="result-grid" id="res-cards"></div>
+    <div class="also-section" id="res-also" style="display:none">
+      <h3>Also worth exploring</h3>
+      <div class="also-chips" id="res-also-chips"></div>
+    </div>
+    <div class="restart-row">
+      <button class="btn-ghost" onclick="restartWizard()">← Start over</button>
+      <button class="btn-primary" style="margin-left:10px" onclick="showPage('browse')">Browse all licenses →</button>
+    </div>
+  </div>
+
+</div><!-- /wizard-wrap -->
+</div><!-- /container -->
+</div><!-- /page-wizard -->
+
+<!-- BROWSE -->
+<div class="page" id="page-browse">
+<div class="container">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-family:'Instrument Serif',serif;font-size:1.8rem;font-weight:400;margin-bottom:.3rem">All licenses</h2>
+    <p style="font-size:13px;color:var(--muted)">Click any card to expand details, permissions, and use cases.</p>
+  </div>
+  <div class="browser-top">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="search-input" type="text" placeholder="Search licenses, keywords, use cases…" oninput="renderBrowser()">
+    </div>
+    <div class="filter-chips">
+      <button class="fchip" id="fc-commercial" onclick="toggleFilter('commercial')">✓ Commercial</button>
+      <button class="fchip" id="fc-modify" onclick="toggleFilter('modify')">Allows mods</button>
+      <button class="fchip" id="fc-sharealike" onclick="toggleFilter('sharealike')">Share-alike</button>
+      <button class="fchip" id="fc-noattr" onclick="toggleFilter('noattr')">No attribution</button>
+    </div>
+  </div>
+  <div class="cat-tabs">
+    <button class="cat-tab active" onclick="setCat('all',this)">All</button>
+    <button class="cat-tab" onclick="setCat('dev',this)">Developer</button>
+    <button class="cat-tab" onclick="setCat('creative',this)">Creative (CC)</button>
+    <button class="cat-tab" onclick="setCat('data',this)">Data</button>
+  </div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:#5eead4"></span>Permitted</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#ff6b6b"></span>Not allowed</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fbbf24"></span>With conditions</span>
+  </div>
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+</div>
+
+<!-- GENERATE -->
+<div class="page" id="page-generate">
+<div class="container">
+  <div style="margin-bottom:1.75rem">
+    <h2 style="font-family:'Instrument Serif',serif;font-size:1.8rem;font-weight:400;margin-bottom:.3rem">Generate a LICENSE file</h2>
+    <p style="font-size:13px;color:var(--muted)">Fill in your details, pick a license, and copy the ready-to-use text.</p>
+  </div>
+  <div class="gen-layout">
+    <!-- LEFT PANEL -->
+    <div>
+      <div class="gen-panel" style="margin-bottom:1rem">
+        <h3>Your details</h3>
+        <div class="field">
+          <label>Full name / organization</label>
+          <input type="text" id="gen-name" placeholder="e.g. Marvellous Edobor" oninput="genRender()">
+        </div>
+        <div class="field">
+          <label>Year</label>
+          <input type="text" id="gen-year" value="2026" oninput="genRender()">
+        </div>
+        <div class="field">
+          <label>Project name <span style="color:var(--muted);font-size:11px">(optional)</span></label>
+          <input type="text" id="gen-project" placeholder="e.g. LicenseLens" oninput="genRender()">
+        </div>
+        <div class="field">
+          <label>Project URL <span style="color:var(--muted);font-size:11px">(optional)</span></label>
+          <input type="text" id="gen-url" placeholder="e.g. github.com/you/project" oninput="genRender()">
+        </div>
+      </div>
+      <div class="gen-panel">
+        <h3>Choose a license</h3>
+        <div class="license-select-grid" id="gen-lic-list"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div>
+      <div class="gen-output">
+        <div class="gen-output-header">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span id="gen-out-title">LICENSE</span>
+            <span class="gen-filename">📄 LICENSE</span>
+          </div>
+          <div class="gen-output-actions">
+            <button class="sm-btn" onclick="downloadLicense()">Download ↓</button>
+            <button class="sm-btn hi" id="gen-copy-btn" onclick="copyLicenseText()">Copy text</button>
+          </div>
+        </div>
+        <div class="gen-text" id="gen-output">Select a license and fill in your details to generate the text.</div>
+        <div class="gen-note" id="gen-note"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  <p>LicenseLens — built to make licensing less confusing. &nbsp;·&nbsp; <a href="https://choosealicense.com" target="_blank">choosealicense.com</a> &nbsp;·&nbsp; <a href="https://creativecommons.org" target="_blank">creativecommons.org</a></p>
+  <p style="margin-top:.3rem;font-size:11px">This tool provides general guidance only — not legal advice. When in doubt, consult a lawyer.</p>
+</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const LICENSES = [
+  {id:'mit',name:'MIT',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Simple and permissive — do almost anything as long as you keep the license notice. The most popular open source license.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Distribution'},{t:'allow',l:'Private use'},{t:'cond',l:'License notice required'}],
+   uses:'Open source libraries, side projects, maximum adoption.',
+   link:'https://choosealicense.com/licenses/mit/',
+   tags:['permissive','open','commercial','library','github','npm']},
+
+  {id:'apache2',name:'Apache 2.0',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Permissive like MIT but also grants explicit patent rights — preferred for corporate and enterprise projects.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Patent use'},{t:'cond',l:'State changes'},{t:'cond',l:'License notice'}],
+   uses:'Corporate open source, APIs, frameworks used in enterprise.',
+   link:'https://choosealicense.com/licenses/apache-2.0/',
+   tags:['permissive','patent','enterprise','commercial','github']},
+
+  {id:'gpl3',name:'GPL v3',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Strong copyleft — any derivative work must also be open source under GPL. Prevents proprietary forks.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'deny',l:'Proprietary forks'},{t:'cond',l:'Disclose source'},{t:'cond',l:'Same license'}],
+   uses:'Software that must remain open. Linux kernel, GNU tools.',
+   link:'https://choosealicense.com/licenses/gpl-3.0/',
+   tags:['copyleft','sharealike','open','linux','gpl']},
+
+  {id:'agpl3',name:'AGPL v3',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Closes the SaaS loophole — even network/cloud use triggers the share-alike requirement. Strongest copyleft.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'deny',l:'Proprietary / SaaS'},{t:'cond',l:'Disclose source (network too)'},{t:'cond',l:'Same license'}],
+   uses:'Server-side software, SaaS tools (Mastodon, Nextcloud).',
+   link:'https://choosealicense.com/licenses/agpl-3.0/',
+   tags:['copyleft','saas','server','network','sharealike']},
+
+  {id:'lgpl3',name:'LGPL v3',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Weaker copyleft — libraries can be linked into proprietary software, but modifications to the library itself must stay open.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Link in proprietary apps'},{t:'cond',l:'Library mods: open source'},{t:'cond',l:'Same license for lib'}],
+   uses:'Open source libraries that want broad adoption without forcing GPL on apps.',
+   link:'https://choosealicense.com/licenses/lgpl-3.0/',
+   tags:['library','copyleft','linking','lgpl']},
+
+  {id:'mpl2',name:'MPL 2.0',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'File-level copyleft — MPL-licensed files must stay open, but you can mix them with proprietary code.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Combine with proprietary'},{t:'cond',l:'MPL files: open source'},{t:'cond',l:'Same license on MPL files'}],
+   uses:'Mozilla Firefox and projects. A middle ground between permissive and full copyleft.',
+   link:'https://choosealicense.com/licenses/mpl-2.0/',
+   tags:['mozilla','file-level','copyleft','firefox']},
+
+  {id:'isc',name:'ISC',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Functionally identical to MIT — even shorter text. The standard license across the npm ecosystem.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Distribution'},{t:'cond',l:'License notice'}],
+   uses:'npm packages, Node.js projects.',
+   link:'https://choosealicense.com/licenses/isc/',
+   tags:['permissive','npm','node','simple']},
+
+  {id:'bsd3',name:'BSD 3-Clause',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Permissive with a non-endorsement clause — you cannot use the project name for promotional purposes.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'cond',l:'No endorsement'},{t:'cond',l:'License notice'}],
+   uses:'Academic, BSD Unix-descended, and projects sensitive to name usage.',
+   link:'https://choosealicense.com/licenses/bsd-3-clause/',
+   tags:['bsd','permissive','academic']},
+
+  {id:'unlicense',name:'Unlicense',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Dedicates your work to the public domain. Absolutely no conditions or restrictions.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Distribution'},{t:'allow',l:'No attribution needed'}],
+   uses:'Utilities, snippets, and reference code where you give up all rights.',
+   link:'https://unlicense.org/',
+   tags:['public domain','no attribution','free','permissive']},
+
+  {id:'boost',name:'Boost 1.0',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'Simple permissive license with no restrictions on binary redistribution. Standard in C++ / Boost ecosystem.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Binary distribution'},{t:'cond',l:'Source: keep notice'}],
+   uses:'C++ libraries, Boost ecosystem projects.',
+   link:'https://www.boost.org/LICENSE_1_0.txt',
+   tags:['c++','boost','permissive','library']},
+
+  {id:'eupl',name:'EUPL 1.2',cat:'dev',badge:'Developer',badgeCls:'b-dev',
+   desc:'European Union Public License — GPL-compatible copyleft designed for EU legal systems.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'cond',l:'Disclose source'},{t:'cond',l:'Compatible copyleft'}],
+   uses:'EU government software and public sector open source.',
+   link:'https://joinup.ec.europa.eu/collection/eupl',
+   tags:['europe','government','copyleft','eu']},
+
+  {id:'cc0',name:'CC0 1.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Public domain dedication. No rights reserved — complete freedom for anyone, for any purpose.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Distribution'},{t:'allow',l:'No attribution needed'}],
+   uses:'Reference images, datasets, and works you want completely unrestricted.',
+   link:'https://creativecommons.org/publicdomain/zero/1.0/',
+   tags:['public domain','creative commons','no attribution','art','photo','data']},
+
+  {id:'cc-by',name:'CC BY 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Most permissive CC license — use and remix for anything including commercially, as long as you credit the creator.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'allow',l:'Distribution'},{t:'cond',l:'Attribution required'}],
+   uses:'Blog posts, illustrations, music you want widely shared with credit.',
+   link:'https://creativecommons.org/licenses/by/4.0/',
+   tags:['creative commons','attribution','art','photo','writing','music','behance']},
+
+  {id:'cc-by-sa',name:'CC BY-SA 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Share-alike — remixes must carry the same CC BY-SA license. The license Wikipedia uses.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'cond',l:'Attribution required'},{t:'cond',l:'Same license on derivatives'}],
+   uses:'Wikipedia content, collaborative creative works.',
+   link:'https://creativecommons.org/licenses/by-sa/4.0/',
+   tags:['wikipedia','creative commons','sharealike','attribution']},
+
+  {id:'cc-by-nd',name:'CC BY-ND 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'No derivatives allowed — others can share the original with credit, but cannot modify it in any way.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'deny',l:'Modifications'},{t:'cond',l:'Attribution required'},{t:'cond',l:'Unmodified only'}],
+   uses:'Photography, music where you allow sharing but control your work\'s form.',
+   link:'https://creativecommons.org/licenses/by-nd/4.0/',
+   tags:['no derivatives','photography','creative commons','unmodified']},
+
+  {id:'cc-by-nc',name:'CC BY-NC 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Non-commercial use only. Others can share and adapt with credit — but not for commercial purposes.',
+   perms:[{t:'deny',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'cond',l:'Attribution required'},{t:'cond',l:'Non-commercial only'}],
+   uses:'Fan art, educational illustrations, personal creative work on Behance / Dribbble.',
+   link:'https://creativecommons.org/licenses/by-nc/4.0/',
+   tags:['non-commercial','fanart','behance','creative commons','art']},
+
+  {id:'cc-by-nc-sa',name:'CC BY-NC-SA 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Non-commercial + share-alike. Remixing allowed but no commercial use, and derivatives carry the same terms.',
+   perms:[{t:'deny',l:'Commercial use'},{t:'allow',l:'Modification'},{t:'cond',l:'Attribution + NC + SA'}],
+   uses:'Educational content, community art projects.',
+   link:'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+   tags:['nc','sa','creative commons','education']},
+
+  {id:'cc-by-nc-nd',name:'CC BY-NC-ND 4.0',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Most restrictive CC license. Attribution, non-commercial, no derivatives — "look but don\'t touch."',
+   perms:[{t:'deny',l:'Commercial use'},{t:'deny',l:'Modifications'},{t:'cond',l:'Attribution required'}],
+   uses:'Journalism, strict portfolio pieces, sensitive or high-value reference imagery.',
+   link:'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+   tags:['restrictive','nc','nd','journalism','portfolio']},
+
+  {id:'arights',name:'All Rights Reserved',cat:'creative',badge:'Creative',badgeCls:'b-cc',
+   desc:'Default copyright — no permission granted. Others cannot use, reproduce, or distribute without your explicit consent.',
+   perms:[{t:'deny',l:'Commercial use'},{t:'deny',l:'Modifications'},{t:'deny',l:'Distribution'},{t:'deny',l:'Reproduction'}],
+   uses:'Commercial illustrations, paid commissions, work you actively sell.',
+   link:'https://www.copyright.gov/help/faq/faq-general.html',
+   tags:['copyright','commercial','sell','illustration','all rights']},
+
+  {id:'odbl',name:'ODbL 1.0',cat:'data',badge:'Data',badgeCls:'b-data',
+   desc:'Open Database License — requires attribution and share-alike for databases. Used by OpenStreetMap.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'cond',l:'Attribution'},{t:'cond',l:'Share-alike (DB)'}],
+   uses:'OpenStreetMap, geographic data, public databases.',
+   link:'https://opendatacommons.org/licenses/odbl/',
+   tags:['database','openstreetmap','data','odbl','sharealike']},
+
+  {id:'odc-by',name:'ODC-By 1.0',cat:'data',badge:'Data',badgeCls:'b-data',
+   desc:'Open Data attribution-only license — use and remix freely, just credit the source. No share-alike.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modifications'},{t:'cond',l:'Attribution'}],
+   uses:'Open datasets where you only require credit.',
+   link:'https://opendatacommons.org/licenses/by/',
+   tags:['database','data','attribution','open']},
+
+  {id:'pddl',name:'PDDL 1.0',cat:'data',badge:'Data',badgeCls:'b-data',
+   desc:'Public domain dedication for data — no restrictions of any kind. Maximum openness for research and science.',
+   perms:[{t:'allow',l:'Commercial use'},{t:'allow',l:'Modifications'},{t:'allow',l:'No attribution needed'}],
+   uses:'Scientific datasets, government data, open research.',
+   link:'https://opendatacommons.org/licenses/pddl/',
+   tags:['public domain','data','science','government','no attribution']},
+];
+
+const PERM_RENDER = p => `<span class="perm p-${p.t}"><span class="pdot d-${p.t}"></span>${p.l}</span>`;
+
+// ─── PAGE NAV ───────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const map = {home:0,wizard:1,browse:2,generate:3};
+  document.querySelectorAll('.nav-tab')[map[id]].classList.add('active');
+  if(id === 'browse') renderBrowser();
+  if(id === 'generate') initGenerator();
+  window.scrollTo(0,0);
+}
+
+// ─── WIZARD ─────────────────────────────────────────────────────────────────
+const WA = {};
+const CLABELS = {
+  1:{code:'Code',art:'Illustration',photo:'Photography',writing:'Writing',music:'Music',data:'Data'},
+  2:{community:'Open source',portfolio:'Portfolio',sell:'Commercial',education:'Education',personal:'Personal'},
+  3:{yes:'Commercial: yes',credit:'Commercial: with credit',no:'Commercial: no',ask:'Commercial: ask first'},
+  4:{yes:'Mods: free',sharealike:'Mods: share-alike',no:'No modifications'},
+  5:{yes:'Attribution: required',no:'Attribution: not required'},
+};
+
+function pick(step, val, el) {
+  WA['s'+step] = val;
+  document.querySelectorAll('#wstep-'+step+' .opt-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  const btn = document.getElementById('btn-next-'+step);
+  if(btn) btn.removeAttribute('disabled');
+  updateCrumbs();
+  if(step===1) populateS6();
+}
+
+function wizNext(step) {
+  if(!WA['s'+step]) return;
+  document.getElementById('wstep-'+step).style.display = 'none';
+  const nxt = step + 1;
+  document.getElementById('wstep-'+nxt).style.display = 'block';
+  document.getElementById('wiz-prog').style.width = (nxt/7*100)+'%';
+  window.scrollTo(0,0);
+}
+
+function wizBack(step) {
+  document.getElementById('wstep-'+step).style.display = 'none';
+  document.getElementById('wstep-'+(step-1)).style.display = 'block';
+  document.getElementById('wiz-prog').style.width = ((step-1)/7*100)+'%';
+  window.scrollTo(0,0);
+}
+
+function updateCrumbs() {
+  const trail = document.getElementById('crumb-trail');
+  trail.innerHTML = Object.entries(WA)
+    .filter(([k]) => CLABELS[parseInt(k.slice(1))])
+    .map(([k,v]) => {
+      const step = parseInt(k.slice(1));
+      const label = CLABELS[step]?.[v];
+      return label ? `<span class="crumb">${label}</span>` : '';
+    }).join('');
+}
+
+function populateS6() {
+  const t = WA.s1;
+  const qEl = document.getElementById('s6q');
+  const hEl = document.getElementById('s6hint');
+  const grid = document.getElementById('s6grid');
+  const configs = {
+    code: {
+      q:'Will others embed your code in their software?',
+      h:'This affects whether you need full copyleft or library-grade copyleft.',
+      opts:[
+        {v:'app',icon:'🖥️',t:'Standalone app',d:'Users run it directly'},
+        {v:'library',icon:'📦',t:'Library / package',d:'Imported by other developers'},
+        {v:'saas',icon:'☁️',t:'Web service / SaaS',d:'Deployed on a server, used online'},
+      ]
+    },
+    art:{q:'How do you earn from this type of work?',h:'This shapes whether the license should protect your income streams.',opts:[
+      {v:'freelance',icon:'💼',t:'Freelance / commissions',d:'Clients pay for originals'},
+      {v:'passive',icon:'🛒',t:'Prints / merch / stock',d:'You sell products or licenses'},
+      {v:'none',icon:'🎯',t:'Not monetized yet',d:'Building audience or just sharing'},
+    ]},
+    photo:{q:'How do you earn from this type of work?',h:'',opts:[
+      {v:'stock',icon:'🏦',t:'Stock / licensing',d:'Selling licenses on stock sites'},
+      {v:'freelance',icon:'📸',t:'Freelance shoots',d:'Clients pay for sessions'},
+      {v:'none',icon:'🌐',t:'Personal portfolio',d:'Not monetizing right now'},
+    ]},
+    writing:{q:'What best describes this writing?',h:'Academic, technical, and creative writing have different norms around reuse.',opts:[
+      {v:'blog',icon:'📝',t:'Blog / article',d:'General web content'},
+      {v:'academic',icon:'🎓',t:'Academic / research',d:'Papers, reports, formal work'},
+      {v:'docs',icon:'📄',t:'Technical docs',d:'Docs for a software project'},
+    ]},
+    music:{q:'How do you use or sell this music?',h:'',opts:[
+      {v:'sync',icon:'🎬',t:'Sync / licensing',d:'TV, film, ads, games'},
+      {v:'stream',icon:'🎧',t:'Streaming / release',d:'Spotify, SoundCloud, Bandcamp'},
+      {v:'sample',icon:'🎛️',t:'Samples / stems',d:'For other producers to use'},
+    ]},
+    data:{q:'What kind of data is this?',h:'Databases and datasets have dedicated open data licenses separate from CC.',opts:[
+      {v:'database',icon:'🗄️',t:'Structured database',d:'Relational, geographic, tabular'},
+      {v:'ml',icon:'🤖',t:'ML training data',d:'For training AI models'},
+      {v:'content',icon:'📰',t:'Media collection',d:'Curated articles, images, media'},
+    ]},
+  };
+  const cfg = configs[t] || configs.art;
+  qEl.textContent = cfg.q;
+  hEl.textContent = cfg.h;
+  grid.innerHTML = cfg.opts.map(o =>
+    `<div class="opt-card" onclick="pick(6,'${o.v}',this)"><span class="opt-icon">${o.icon}</span><div class="opt-title">${o.t}</div><div class="opt-desc">${o.d}</div></div>`
+  ).join('');
+}
+
+function recommend() {
+  const {s1:type,s2:purpose,s3:commercial,s4:modify,s5:attribution,s6:detail,s7:platform} = WA;
+  let top = [], also = [], insight = '';
+
+  if(type === 'code') {
+    if(commercial === 'no') {
+      top = ['CC BY-NC 4.0'];
+      insight = 'Standard code licenses don\'t restrict commercial use — so a Creative Commons NC license is the closest practical fit for non-commercial-only code.';
+    } else if(modify === 'sharealike') {
+      if(detail === 'saas') { top = ['AGPL v3']; also = ['GPL v3']; }
+      else if(detail === 'library') { top = ['LGPL v3', 'MPL 2.0']; also = ['GPL v3']; }
+      else { top = ['GPL v3']; also = ['LGPL v3','MPL 2.0']; }
+      insight = 'You want derivatives to stay open — copyleft licenses enforce this legally.' + (detail==='saas'?' AGPL v3 is critical here; it closes the cloud/SaaS loophole that GPL doesn\'t cover.':' GPL v3 is the standard; LGPL and MPL are lighter options for libraries.');
+    } else if(modify === 'no') {
+      top = ['All Rights Reserved'];
+      insight = 'If you want to prevent modifications entirely, standard copyright (All Rights Reserved) is the most enforceable approach for code.';
+    } else {
+      if(platform === 'npm' || detail === 'library') top = ['MIT','ISC'];
+      else if(purpose === 'sell') top = ['Apache 2.0'];
+      else top = ['MIT','Apache 2.0'];
+      also = ['ISC','Unlicense'];
+      insight = 'Permissive licenses give your project maximum adoption with minimal friction. ' + (purpose==='sell'?'Apache 2.0 adds explicit patent protection — valuable for commercial contexts.':'MIT is the most universally trusted open source license.');
+    }
+  } else if(type === 'data') {
+    if(commercial === 'no') { top = ['CC BY-NC 4.0']; insight = 'CC BY-NC is the most practical non-commercial data license, though dedicated open data licenses are preferred for structured databases.'; }
+    else if(modify === 'sharealike') { top = ['ODbL 1.0']; also = ['CC BY-SA 4.0']; insight = 'ODbL is purpose-built for databases with share-alike requirements — it\'s what OpenStreetMap uses.'; }
+    else if(attribution === 'no') { top = ['PDDL 1.0','CC0 1.0']; insight = 'With no attribution requirement, public domain dedication gives the widest possible reuse — ideal for scientific or government data.'; }
+    else { top = ['ODC-By 1.0','CC BY 4.0']; insight = 'ODC-By is designed for databases specifically; CC BY works better for media collections and curated content.'; }
+  } else {
+    // creative
+    if(commercial==='no' && modify==='no') { top = ['CC BY-NC-ND 4.0']; insight = 'You want maximum control — CC BY-NC-ND allows sharing with credit but blocks commercial use and all modifications.'; }
+    else if(commercial==='no' && modify==='sharealike') { top = ['CC BY-NC-SA 4.0']; insight = 'Remixes are welcome but must stay non-commercial and carry the same license — keeps your work in the open community.'; }
+    else if(commercial==='no') { top = ['CC BY-NC 4.0']; insight = 'CC BY-NC allows remixing freely as long as nobody profits from it — common for fan art and community-focused creative work.'; }
+    else if(modify==='no' && attribution==='yes') { top = ['CC BY-ND 4.0']; insight = 'Your work can be shared and even used commercially, but the original must stay unaltered — good for photography and finished compositions.'; }
+    else if(modify==='no') { top = ['All Rights Reserved']; insight = 'Preventing modifications with no attribution requirement points to standard copyright — you control all use.'; }
+    else if(modify==='sharealike') { top = ['CC BY-SA 4.0']; insight = 'Derivatives must carry the same license — your work stays open and credit flows back to you through the chain.'; }
+    else if(attribution==='no') { top = ['CC0 1.0']; insight = 'No attribution, free modifications, commercial use — CC0 is the creative public domain dedication. Maximum freedom for everyone.'; }
+    else if(purpose==='sell') { top = ['All Rights Reserved','CC BY-NC-ND 4.0']; insight = 'Since monetizing this work is important to you, consider keeping full copyright (All Rights Reserved) and using custom contracts for commercial deals. CC BY-NC-ND is a good fallback for portfolio display.'; }
+    else { top = ['CC BY 4.0']; also = ['CC BY-SA 4.0']; insight = 'CC BY 4.0 gives you the widest creative reach with just one condition — credit. It\'s the standard for widely-shared open creative work.'; }
+  }
+  return {top, also, insight};
+}
+
+const WHY = {
+  'MIT': 'Permissive, widely trusted, minimal conditions — perfect for maximum adoption.',
+  'Apache 2.0': 'Adds patent grant on top of MIT — better for commercial and enterprise contexts.',
+  'GPL v3': 'Strong copyleft ensures all derivatives stay open source forever.',
+  'AGPL v3': 'Extends GPL to cover SaaS — prevents running your code as a cloud service without sharing changes.',
+  'LGPL v3': 'Lets proprietary apps link to your library without forcing them to open their whole codebase.',
+  'MPL 2.0': 'File-level copyleft — your files stay open even when combined with proprietary code.',
+  'ISC': 'MIT-equivalent, even simpler — standard in the npm ecosystem.',
+  'Unlicense': 'No conditions at all — maximum reuse when attribution doesn\'t matter to you.',
+  'CC0 1.0': 'Full public domain — anyone can use it for anything with zero restrictions.',
+  'CC BY 4.0': 'Maximum openness with one condition — people credit you. Standard for widely-shared creative work.',
+  'CC BY-SA 4.0': 'Attribution + share-alike — remixes stay open and credit flows back to you.',
+  'CC BY-ND 4.0': 'Allows sharing with credit but no modifications — protects your original form.',
+  'CC BY-NC 4.0': 'Free non-commercial use and remixing while blocking commercial exploitation.',
+  'CC BY-NC-SA 4.0': 'Remixes allowed for non-commercial purposes — and they must carry the same terms.',
+  'CC BY-NC-ND 4.0': 'Strictest CC — no edits, no commercial use. Full control over your work.',
+  'All Rights Reserved': 'Retains all rights. No use without explicit permission — ideal for paid/commercial work.',
+  'ODbL 1.0': 'Purpose-built for databases with attribution and share-alike requirements.',
+  'ODC-By 1.0': 'Open data with attribution only — simpler than ODbL, no share-alike needed.',
+  'PDDL 1.0': 'Full public domain for data — no restrictions, no attribution, maximum openness.',
+};
+
+function showWizardResults() {
+  if(!WA.s7) return;
+  document.getElementById('wstep-7').style.display = 'none';
+  document.getElementById('wstep-results').style.display = 'block';
+  document.getElementById('wiz-prog').style.width = '100%';
+  window.scrollTo(0,0);
+
+  const {top, also, insight} = recommend();
+  document.getElementById('res-title').textContent = 'Your recommended license' + (top.length > 1 ? 's' : '');
+  document.getElementById('res-sub').textContent = top.length > 1
+    ? 'Both work for your situation — the first is the closest fit'
+    : 'This is your best match based on your answers';
+  document.getElementById('res-insight').innerHTML = `<strong>Why this?</strong> ${insight}`;
+
+  const data = LICENSES.reduce((m,l) => { m[l.name] = l; return m; }, {});
+  document.getElementById('res-cards').innerHTML = top.map((name, i) => {
+    const l = data[name];
+    if(!l) return '';
+    return `<div class="result-card ${i===0?'best':''}">
+      ${i===0?'<span class="best-badge">Best match</span>':''}
+      <div class="rc-name">${name}</div>
+      <div class="rc-desc">${l.desc}</div>
+      <div class="perm-list">${l.perms.map(PERM_RENDER).join('')}</div>
+      <div class="rc-why"><strong>Why it fits:</strong> ${WHY[name]||''}</div>
+      <div class="rc-actions">
+        <a href="${l.link}" target="_blank" rel="noopener"><button class="sm-btn">Full text ↗</button></a>
+        <button class="sm-btn" onclick="copyLicenseName('${name}')">Copy name</button>
+        <button class="sm-btn hi" onclick="genFromResult('${l.id}')">Generate file →</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const alsoEl = document.getElementById('res-also');
+  if(also.length) {
+    alsoEl.style.display = 'block';
+    document.getElementById('res-also-chips').innerHTML = also
+      .map(n => `<button class="also-chip" onclick="jumpToBrowse('${n}')">${n} →</button>`)
+      .join('');
+  } else alsoEl.style.display = 'none';
+}
+
+function restartWizard() {
+  Object.keys(WA).forEach(k => delete WA[k]);
+  for(let i=1;i<=7;i++){
+    const s = document.getElementById('wstep-'+i);
+    if(s){ s.style.display = i===1?'block':'none'; s.querySelectorAll('.opt-card').forEach(c=>c.classList.remove('sel')); }
+    const btn = document.getElementById('btn-next-'+i);
+    if(btn) btn.setAttribute('disabled','true');
+  }
+  document.getElementById('wstep-results').style.display = 'none';
+  document.getElementById('crumb-trail').innerHTML = '';
+  document.getElementById('wiz-prog').style.width = '0%';
+  window.scrollTo(0,0);
+}
+
+function copyLicenseName(name) {
+  navigator.clipboard.writeText(name).catch(()=>{});
+  event.target.textContent = 'Copied ✓';
+  setTimeout(()=>{ event.target.textContent = 'Copy name'; }, 1800);
+}
+
+function jumpToBrowse(name) {
+  showPage('browse');
+  document.getElementById('search-input').value = name;
+  renderBrowser();
+}
+
+// ─── BROWSER ────────────────────────────────────────────────────────────────
+let activeCat = 'all';
+let activeFilters = new Set();
+let openCard = null;
+
+function setCat(cat, el) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderBrowser();
+}
+
+function toggleFilter(f) {
+  if(activeFilters.has(f)) activeFilters.delete(f); else activeFilters.add(f);
+  document.getElementById('fc-'+f).classList.toggle('on', activeFilters.has(f));
+  renderBrowser();
+}
+
+function renderBrowser() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  let list = LICENSES;
+
+  if(activeCat !== 'all') list = list.filter(l => l.cat === activeCat);
+  if(q) list = list.filter(l => l.name.toLowerCase().includes(q) || l.desc.toLowerCase().includes(q) || l.tags.join(' ').includes(q));
+  if(activeFilters.has('commercial')) list = list.filter(l => l.perms.some(p => p.l.toLowerCase().includes('commercial') && p.t === 'allow'));
+  if(activeFilters.has('modify')) list = list.filter(l => l.perms.some(p => (p.l.toLowerCase().includes('modif') || p.l.toLowerCase().includes('derivative')) && p.t === 'allow'));
+  if(activeFilters.has('sharealike')) list = list.filter(l => l.perms.some(p => p.l.toLowerCase().includes('same license') && p.t === 'cond'));
+  if(activeFilters.has('noattr')) list = list.filter(l => l.perms.some(p => p.l.toLowerCase().includes('no attribution') && p.t === 'allow'));
+
+  const grid = document.getElementById('cards-grid');
+  if(!list.length) {
+    grid.innerHTML = '<div class="empty-state"><span>🔍</span>No licenses match those filters.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(l => `
+    <div class="lic-card ${openCard===l.id?'open':''}" id="lc-${l.id}" onclick="toggleCard('${l.id}')">
+      <div class="lc-head">
+        <span class="lc-name">${l.name}</span>
+        <span class="lc-badge ${l.badgeCls}">${l.badge}</span>
+      </div>
+      <div class="lc-desc">${l.desc}</div>
+      <div class="lc-detail">
+        <div class="lc-perms">${l.perms.map(PERM_RENDER).join('')}</div>
+        <div class="lc-uses"><strong>Best for:</strong> ${l.uses}</div>
+        <div class="lc-actions">
+          <a href="${l.link}" target="_blank" rel="noopener"><button class="sm-btn">Full text ↗</button></a>
+          <button class="sm-btn" onclick="event.stopPropagation();copyLicenseName('${l.name}')">Copy name</button>
+          <button class="sm-btn hi" onclick="event.stopPropagation();genFromResult('${l.id}')">Generate file →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCard(id) {
+  openCard = openCard === id ? null : id;
+  renderBrowser();
+}
+
+// ─── GENERATOR ───────────────────────────────────────────────────────────────
+let genSelected = 'mit';
+let genInitDone = false;
+
+const LICENSE_TEXTS = {
+  'mit': {
+    filename: 'LICENSE',
+    note: 'Place this file in the root of your repository. GitHub will detect it automatically.',
+    needsName: true,
+    generate: (name, year, project, url) => `MIT License
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`
+  },
+  'apache2': {
+    filename: 'LICENSE',
+    note: 'Also add a NOTICE file if your project has notable contributors or third-party attributions.',
+    needsName: true,
+    generate: (name, year, project, url) => `Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.`
+  },
+  'gpl3': {
+    filename: 'LICENSE',
+    note: 'Also add a brief notice to the top of each source file pointing to this LICENSE file.',
+    needsName: true,
+    generate: (name, year, project, url) => `GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) ${year} ${name || '[Your Name]'}
+${project ? `\nThis program is called ${project}.` : ''}
+${url ? `For more information, visit: ${url}` : ''}
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+---
+Full license text: https://www.gnu.org/licenses/gpl-3.0.txt`
+  },
+  'agpl3': {
+    filename: 'LICENSE',
+    note: 'Add a header to each source file. If your software runs on a server, users who interact with it over a network must be able to get the source.',
+    needsName: true,
+    generate: (name, year, project, url) => `GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) ${year} ${name || '[Your Name]'}
+${project ? `\nThis program is called ${project}.` : ''}
+${url ? `For more information, visit: ${url}` : ''}
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+If you run a modified version of this program on a server and let
+other users communicate with it, you must provide those users access
+to the source code of your modified version.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+---
+Full license text: https://www.gnu.org/licenses/agpl-3.0.txt`
+  },
+  'lgpl3': {
+    filename: 'LICENSE',
+    note: 'Also include a copy of the GPL v3. LGPL v3 works as an additional permission on top of GPL v3.',
+    needsName: true,
+    generate: (name, year, project, url) => `GNU LESSER GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) ${year} ${name || '[Your Name]'}
+${project ? `\nThis library is called ${project}.` : ''}
+${url ? `For more information, visit: ${url}` : ''}
+
+This library is free software; you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with this library. If not, see <https://www.gnu.org/licenses/>.
+
+---
+Full license text: https://www.gnu.org/licenses/lgpl-3.0.txt`
+  },
+  'mpl2': {
+    filename: 'LICENSE',
+    note: 'Add a brief header to each source file covered by this license indicating it is MPL 2.0 licensed.',
+    needsName: false,
+    generate: (name, year, project, url) => `Mozilla Public License Version 2.0
+==================================
+${project ? `\nProject: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+${name ? `\nCopyright (c) ${year} ${name}` : ''}
+
+1. Definitions
+--------------
+"Contributor" means each individual or legal entity that creates, contributes
+to the creation of, or owns Covered Software.
+
+"Covered Software" means Source Code Form to which the initial Contributor
+has attached the notice in Exhibit A, the Executable Form of such Source Code
+Form, and Modifications of such Source Code Form, in each case including
+portions thereof.
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+---
+Full license text: https://www.mozilla.org/en-US/MPL/2.0/`
+  },
+  'isc': {
+    filename: 'LICENSE',
+    note: 'ISC is functionally identical to MIT. GitHub and npm recognize it automatically.',
+    needsName: true,
+    generate: (name, year, project, url) => `ISC License
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`
+  },
+  'bsd3': {
+    filename: 'LICENSE',
+    note: 'The third clause prevents others from using your project name to endorse or promote derived products.',
+    needsName: true,
+    generate: (name, year, project, url) => `BSD 3-Clause License
+
+Copyright (c) ${year}, ${name || '[Your Name]'}
+${project ? `All rights reserved for ${project}.` : 'All rights reserved.'}
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.`
+  },
+  'unlicense': {
+    filename: 'UNLICENSE',
+    note: 'Name the file UNLICENSE (no extension) for best recognition. This dedicates your work entirely to the public domain.',
+    needsName: false,
+    generate: (name, year, project, url) => `This is free and unencumbered software released into the public domain.
+${project ? `\nProject: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>`
+  },
+  'boost': {
+    filename: 'LICENSE_1_0.txt',
+    note: 'The Boost license does not require attribution for binary distributions — only source distributions need the notice.',
+    needsName: false,
+    generate: (name, year, project, url) => `Boost Software License - Version 1.0 - August 17th, 2003
+${project ? `\nProject: ${project}` : ''}
+${name ? `Copyright (c) ${year} ${name}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Permission is hereby granted, free of charge, to any person or organization
+obtaining a copy of the software and accompanying documentation covered by
+this license (the "Software") to use, reproduce, display, distribute,
+execute, and transmit the Software, and to prepare derivative works of the
+Software, and to permit third-parties to whom the Software is furnished to
+do so, all subject to the following:
+
+The copyright notices in the Software and this entire statement, including
+the above license grant, this restriction and the following disclaimer,
+must be included in all copies of the Software, in whole or in part, and
+all derivative works of the Software, unless such copies or derivative
+works are solely in the form of machine-executable object code generated by
+a source language processor.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.`
+  },
+  'cc0': {
+    filename: 'LICENSE',
+    note: 'CC0 works for both creative work and code. GitHub recognizes "Creative Commons Zero v1.0 Universal" in its license picker.',
+    needsName: false,
+    generate: (name, year, project, url) => `Creative Commons Legal Code
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+${project ? `\nWork: ${project}` : ''}
+${name ? `Dedicated to the public domain by: ${name}, ${year}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights upon the creator and subsequent
+owner(s) of an original work of authorship and/or a database.
+
+To the greatest extent permitted by, but not in contravention of,
+applicable law, the person who associated CC0 with a work has voluntarily
+elected to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the Work
+and the meaning and intended legal effect of CC0 on those Rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights. Copyright and
+related rights include, but are not limited to: the right to reproduce,
+adapt, distribute, perform, display, communicate, and translate a Work.
+
+To the extent possible under law, the person who associated CC0 with this
+work has waived all copyright and related neighboring rights to this work.
+
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode`
+  },
+  'cc-by': {
+    filename: 'LICENSE',
+    note: 'For creative work (art, writing, music, photos). Include the license notice in your README or alongside your work.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution 4.0 International (CC BY 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons Attribution 4.0
+International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material for any purpose,
+          even commercially.
+
+Under the following terms:
+  Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made. You may do so in any
+  reasonable manner, but not in any way that suggests the licensor
+  endorses you or your use.
+
+No additional restrictions — You may not apply legal terms or technological
+measures that legally restrict others from doing anything the license permits.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode`
+  },
+  'cc-by-sa': {
+    filename: 'LICENSE',
+    note: 'Any adapted versions of your work must be distributed under the same CC BY-SA 4.0 license.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons Attribution-ShareAlike 4.0
+International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material for any purpose,
+          even commercially.
+
+Under the following terms:
+  Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made.
+  ShareAlike — If you remix, transform, or build upon the material, you
+  must distribute your contributions under the same license as the original.
+
+Full legal text: https://creativecommons.org/licenses/by-sa/4.0/legalcode`
+  },
+  'cc-by-nd': {
+    filename: 'LICENSE',
+    note: 'Others can redistribute your work but cannot modify it or create derivatives.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons Attribution-NoDerivatives
+4.0 International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  for any purpose, even commercially.
+
+Under the following terms:
+  Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made.
+  NoDerivatives — If you remix, transform, or build upon the material,
+  you may not distribute the modified material.
+
+Full legal text: https://creativecommons.org/licenses/by-nd/4.0/legalcode`
+  },
+  'cc-by-nc': {
+    filename: 'LICENSE',
+    note: 'Others can share and adapt your work freely — but not for commercial purposes.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons Attribution-NonCommercial
+4.0 International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+  Attribution — You must give appropriate credit and provide a link to
+  the license.
+  NonCommercial — You may not use the material for commercial purposes.
+
+Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode`
+  },
+  'cc-by-nc-sa': {
+    filename: 'LICENSE',
+    note: 'Non-commercial use and remixing allowed — but derivatives must carry the same license.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+  Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+  Attribution — You must give appropriate credit.
+  NonCommercial — You may not use the material for commercial purposes.
+  ShareAlike — If you remix or adapt, you must distribute under the same
+  license as the original.
+
+Full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode`
+  },
+  'cc-by-nc-nd': {
+    filename: 'LICENSE',
+    note: 'The most restrictive CC license — sharing allowed with credit, no commercial use, no modifications.',
+    needsName: true,
+    generate: (name, year, project, url) => `Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This work is licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License.
+
+You are free to:
+  Share — copy and redistribute the material in any medium or format
+
+Under the following terms:
+  Attribution — You must give appropriate credit and provide a link to
+  the license.
+  NonCommercial — You may not use the material for commercial purposes.
+  NoDerivatives — If you remix, transform, or build upon the material,
+  you may not distribute the modified material.
+
+Full legal text: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode`
+  },
+  'arights': {
+    filename: 'LICENSE',
+    note: 'This is standard copyright. No one may use, reproduce, or distribute your work without your explicit written permission.',
+    needsName: true,
+    generate: (name, year, project, url) => `Copyright (c) ${year} ${name || '[Your Name]'}. All Rights Reserved.
+${project ? `\nWork: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+All content in this repository is the exclusive property of ${name || '[Your Name]'}
+and is protected by copyright law.
+
+No part of this work may be reproduced, distributed, transmitted, displayed,
+published, or broadcast in any form or by any means, or stored in a database
+or retrieval system, without the prior written permission of the copyright holder.
+
+Unauthorized use, reproduction, or distribution of this work, or any portion
+of it, may result in severe civil and criminal penalties, and will be
+prosecuted to the maximum extent possible under the law.
+
+For licensing inquiries or permission requests, contact:
+${name || '[Your Name]'}${url ? `\n${url}` : ''}`
+  },
+  'odbl': {
+    filename: 'LICENSE',
+    note: 'Used by OpenStreetMap and similar open data projects. Any database derived from this one must also be published under ODbL.',
+    needsName: true,
+    generate: (name, year, project, url) => `Open Database License (ODbL) v1.0
+${project ? `\nDatabase: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This database is made available under the Open Database License:
+http://opendatacommons.org/licenses/odbl/1.0/
+
+Any rights in individual contents of the database are licensed under the
+Database Contents License:
+http://opendatacommons.org/licenses/dbcl/1.0/
+
+You are free:
+  To share: To copy, distribute and use the database.
+  To create: To produce works from the database.
+  To adapt: To modify, transform and build upon the database.
+
+As long as you:
+  Attribute: You must attribute any public use of the database, or works
+  produced from the database.
+  Share-Alike: If you publicly use any adapted version of this database,
+  you must also offer that adapted database under the ODbL.
+  Keep open: If you redistribute the database, or an adapted version of it,
+  then you may use technological measures that restrict the work only if you
+  also redistribute a version without such measures.
+
+Full legal text: https://opendatacommons.org/licenses/odbl/odbl-10.txt`
+  },
+  'odc-by': {
+    filename: 'LICENSE',
+    note: 'Attribution-only open data license. No share-alike requirement — just credit the source.',
+    needsName: true,
+    generate: (name, year, project, url) => `Open Data Commons Attribution License (ODC-By) v1.0
+${project ? `\nDatabase: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+This database is licensed under the Open Data Commons Attribution License.
+
+You are free to:
+  Share: Copy, distribute and use the database.
+  Create: Produce works from the database.
+  Adapt: Modify, transform and build upon the database.
+
+As long as you:
+  Attribute: You must attribute any public use of the database, or works
+  produced from the database, in the manner specified in the license.
+
+Full legal text: https://opendatacommons.org/licenses/by/odcby-10.txt`
+  },
+  'pddl': {
+    filename: 'LICENSE',
+    note: 'Dedicates your database to the public domain. No attribution required — maximum openness for science and research.',
+    needsName: false,
+    generate: (name, year, project, url) => `Open Data Commons Public Domain Dedication and License (PDDL) v1.0
+${project ? `\nDatabase: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+${name ? `\nDedicated to the public domain by: ${name}, ${year}` : ''}
+
+The person who associated this work with this deed has dedicated this
+work to the public domain by waiving all of his or her rights to this
+work worldwide under copyright law, including all related and neighboring
+rights, to the extent allowed by law.
+
+You can copy, modify, distribute and perform the work, even for
+commercial purposes, all without asking permission.
+
+Full legal text: https://opendatacommons.org/licenses/pddl/pddl-10.txt`
+  },
+  'eupl': {
+    filename: 'LICENSE',
+    note: 'The EUPL is compatible with GPL v2, GPL v3, LGPL, AGPL, and other copyleft licenses. Designed for the EU legal framework.',
+    needsName: true,
+    generate: (name, year, project, url) => `European Union Public Licence v. 1.2 (EUPL)
+${project ? `\nProject: ${project}` : ''}
+${url ? `URL: ${url}` : ''}
+
+Copyright (c) ${year} ${name || '[Your Name]'}
+
+Licensed under the EUPL, Version 1.2 or – as soon they will be approved
+by the European Commission – subsequent versions of the EUPL (the "Licence");
+You may not use this work except in compliance with the Licence.
+You may obtain a copy of the Licence at:
+
+https://joinup.ec.europa.eu/software/page/eupl
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the Licence is distributed on an "AS IS" basis,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the Licence for the specific language governing permissions and
+limitations under the Licence.`
+  },
+};
+
+const GEN_LICENSE_LIST = [
+  {id:'mit',     name:'MIT',            badge:'Developer', cls:'b-dev'},
+  {id:'apache2', name:'Apache 2.0',     badge:'Developer', cls:'b-dev'},
+  {id:'gpl3',    name:'GPL v3',         badge:'Developer', cls:'b-dev'},
+  {id:'agpl3',   name:'AGPL v3',        badge:'Developer', cls:'b-dev'},
+  {id:'lgpl3',   name:'LGPL v3',        badge:'Developer', cls:'b-dev'},
+  {id:'mpl2',    name:'MPL 2.0',        badge:'Developer', cls:'b-dev'},
+  {id:'isc',     name:'ISC',            badge:'Developer', cls:'b-dev'},
+  {id:'bsd3',    name:'BSD 3-Clause',   badge:'Developer', cls:'b-dev'},
+  {id:'unlicense',name:'Unlicense',     badge:'Developer', cls:'b-dev'},
+  {id:'boost',   name:'Boost 1.0',      badge:'Developer', cls:'b-dev'},
+  {id:'eupl',    name:'EUPL 1.2',       badge:'Developer', cls:'b-dev'},
+  {id:'cc0',     name:'CC0 1.0',        badge:'Creative',  cls:'b-cc'},
+  {id:'cc-by',   name:'CC BY 4.0',      badge:'Creative',  cls:'b-cc'},
+  {id:'cc-by-sa',name:'CC BY-SA 4.0',   badge:'Creative',  cls:'b-cc'},
+  {id:'cc-by-nd',name:'CC BY-ND 4.0',   badge:'Creative',  cls:'b-cc'},
+  {id:'cc-by-nc',name:'CC BY-NC 4.0',   badge:'Creative',  cls:'b-cc'},
+  {id:'cc-by-nc-sa',name:'CC BY-NC-SA 4.0',badge:'Creative',cls:'b-cc'},
+  {id:'cc-by-nc-nd',name:'CC BY-NC-ND 4.0',badge:'Creative',cls:'b-cc'},
+  {id:'arights', name:'All Rights Reserved',badge:'Creative',cls:'b-cc'},
+  {id:'odbl',    name:'ODbL 1.0',       badge:'Data',      cls:'b-data'},
+  {id:'odc-by',  name:'ODC-By 1.0',     badge:'Data',      cls:'b-data'},
+  {id:'pddl',    name:'PDDL 1.0',       badge:'Data',      cls:'b-data'},
+];
+
+function initGenerator() {
+  if(genInitDone) return;
+  genInitDone = true;
+  const list = document.getElementById('gen-lic-list');
+  list.innerHTML = GEN_LICENSE_LIST.map(l => `
+    <div class="lic-sel-item ${l.id===genSelected?'active':''}" id="gsel-${l.id}" onclick="genSelect('${l.id}')">
+      <span class="lic-sel-name">${l.name}</span>
+      <span class="lic-sel-badge ${l.cls}">${l.badge}</span>
+    </div>
+  `).join('');
+  genRender();
+}
+
+function genSelect(id) {
+  genSelected = id;
+  document.querySelectorAll('.lic-sel-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('gsel-'+id);
+  if(el) { el.classList.add('active'); el.scrollIntoView({block:'nearest'}); }
+  genRender();
+}
+
+function genRender() {
+  const name = document.getElementById('gen-name').value.trim();
+  const year = document.getElementById('gen-year').value.trim() || new Date().getFullYear();
+  const project = document.getElementById('gen-project').value.trim();
+  const url = document.getElementById('gen-url').value.trim();
+  const lic = LICENSE_TEXTS[genSelected];
+  if(!lic) return;
+  const text = lic.generate(name, year, project, url).replace(/\n{3,}/g, '\n\n').trim();
+  document.getElementById('gen-output').textContent = text;
+  document.getElementById('gen-out-title').textContent = genSelected === 'unlicense' ? 'UNLICENSE' : 'LICENSE';
+  document.querySelector('.gen-filename').textContent = '📄 ' + lic.filename;
+  document.getElementById('gen-note').textContent = lic.note;
+}
+
+function copyLicenseText() {
+  const text = document.getElementById('gen-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('gen-copy-btn');
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => { btn.textContent = 'Copy text'; }, 2000);
+  }).catch(() => {});
+}
+
+function downloadLicense() {
+  const text = document.getElementById('gen-output').textContent;
+  const lic = LICENSE_TEXTS[genSelected];
+  const filename = lic ? lic.filename : 'LICENSE';
+  const blob = new Blob([text], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// also wire generate button from wizard/browse results
+function genFromResult(licId) {
+  showPage('generate');
+  setTimeout(() => { genSelect(licId); }, 50);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderBrowser();
+</script>
+</body>
+</html>
