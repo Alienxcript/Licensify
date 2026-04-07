@@ -1,6 +1,6 @@
 # LicenseLens
 
-**LicenseLens** is a simple, interactive web tool that helps you choose the right license for your work — whether you're a developer, artist, photographer, or researcher.
+**LicenseLens** is a simple, interactive web tool that helps you choose the right license for your work — whether you're a developer, artist, photographer, or researcher..
 
 ## ✨ Features
 
